@@ -1,0 +1,8 @@
+What is machine learning? Explain briefly.
+Describe the transformer architecture in one paragraph.
+What is RLHF and why does it matter for LLMs?
+Explain the difference between precision and recall.
+What is RAG (Retrieval-Augmented Generation)?
+Summarize the history of deep learning in 3 sentences.
+What are the main challenges in AI alignment?
+Explain attention mechanisms in neural networks.
