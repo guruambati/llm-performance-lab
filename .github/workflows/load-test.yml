@@ -1,0 +1,98 @@
+name: load-test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 9 * * 1"   # weekly, catches drift in the agent service
+  workflow_dispatch:
+    inputs:
+      agent_ref:
+        description: "agent-evaluation-platform ref to load test"
+        default: main
+
+permissions:
+  contents: read
+
+env:
+  AGENT_REF: ${{ inputs.agent_ref || 'main' }}
+  MODEL_LATENCY_MS: "20"
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: pytest -q --cov=perfgate --cov=src --cov-report=term-missing
+
+  load-test:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: guruambati/agent-evaluation-platform
+          ref: ${{ env.AGENT_REF }}
+          path: agent
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt && pip install -e ./agent
+
+      - name: Start agent service (single worker so /metrics covers every request)
+        working-directory: agent
+        run: |
+          nohup uvicorn service.app:app --port 8080 > ../results-service.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8080/healthz && break; sleep 1; done
+          mkdir -p ../results
+
+      - name: Locust steady state (20 users, 60s)
+        run: |
+          curl -s localhost:8080/metrics > results/metrics_before.txt
+          locust -f loadtests/locustfile.py --host http://localhost:8080 \
+            --headless -u 20 -r 5 -t 60s --csv results/locust --only-summary
+          curl -s localhost:8080/metrics > results/metrics_after.txt
+
+      - name: Performance gate (budget, baseline, client vs server latency)
+        run: |
+          python -m perfgate --locust-csv results/locust_stats.csv \
+            --baseline baselines/locust_main.json \
+            --metrics-before results/metrics_before.txt --metrics-after results/metrics_after.txt \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Locust spike profile (warm-up, steady, 3x spike, recovery)
+        run: |
+          locust -f loadtests/locustfile.py,loadtests/shapes.py --host http://localhost:8080 \
+            --headless --csv results/spike --only-summary
+          python -m perfgate --locust-csv results/spike_stats.csv --summary "$GITHUB_STEP_SUMMARY"
+
+      - uses: grafana/setup-k6-action@v1
+      - name: k6 open-model arrival rate (thresholds fail the step)
+        run: |
+          k6 run -e BASE_URL=http://localhost:8080 --summary-export results/k6-summary.json loadtests/k6/triage.js
+          python -m perfgate --k6-summary results/k6-summary.json --summary "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-test-results
+          path: |
+            results/
+            results-service.log
+
+  observability-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker compose file
+        run: docker compose -f observability/docker-compose.yml config -q
+      - name: Validate Prometheus config and alert rules
+        run: |
+          docker run --rm -v "$PWD/observability/prometheus:/cfg" --entrypoint promtool \
+            prom/prometheus:v2.54.1 check rules /cfg/alerts.yml
+      - name: Validate Grafana dashboard JSON
+        run: python -c "import json; d=json.load(open('observability/grafana/dashboards/triage-agent.json')); assert d['panels']"

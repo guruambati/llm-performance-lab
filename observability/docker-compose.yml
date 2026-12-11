@@ -1,0 +1,35 @@
+# Agent service + Prometheus + Grafana. Then run Locust or k6 against localhost:8080
+# and watch latency, throughput and verdict mix at http://localhost:3000 (admin/admin).
+#
+#   docker compose -f observability/docker-compose.yml up -d --build
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: agent.Dockerfile
+    environment:
+      MODEL_LATENCY_MS: "20"
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')"]
+      interval: 5s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [agent]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]

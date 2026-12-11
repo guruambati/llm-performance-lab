@@ -1,0 +1,28 @@
+groups:
+  - name: triage-agent-slo
+    rules:
+      - alert: TriageP95LatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(triage_latency_seconds_bucket[1m]))) > 0.4
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Triage p95 latency above 400 ms budget"
+
+      - alert: TriageErrorRateHigh
+        expr: |
+          sum(rate(triage_requests_total{status="agent_error"}[5m]))
+            / sum(rate(triage_requests_total[5m])) > 0.01
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "More than 1% of triage requests end in an agent error"
+
+      - alert: TriageVerdictMixShift
+        # A sudden jump in benign verdicts can mean the agent stopped calling intel tools.
+        expr: |
+          sum(rate(triage_verdicts_total{verdict="benign"}[15m])) / sum(rate(triage_verdicts_total[15m]))
+            > 1.5 * (sum(rate(triage_verdicts_total{verdict="benign"}[6h])) / sum(rate(triage_verdicts_total[6h])))
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "Share of benign verdicts jumped versus the 6h average"

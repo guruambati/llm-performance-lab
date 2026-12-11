@@ -1,0 +1,8 @@
+{
+  "metrics": {
+    "http_req_duration": {"avg": 142.1, "min": 21.3, "med": 118.4, "max": 911.0, "p(90)": 240.2, "p(95)": 318.7, "p(99)": 602.5},
+    "http_reqs": {"count": 1450, "rate": 26.4},
+    "http_req_failed": {"passes": 3, "fails": 1447, "value": 0.0020689655172413794},
+    "checks": {"passes": 2894, "fails": 6, "value": 0.9979}
+  }
+}

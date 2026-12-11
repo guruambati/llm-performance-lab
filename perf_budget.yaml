@@ -1,0 +1,21 @@
+# Latency / error / throughput budget for the triage agent service under load.
+# Numbers are set for a 2-vCPU CI runner with the load generator on the same box
+# and MODEL_LATENCY_MS=20 per agent step (see .github/workflows/load-test.yml).
+
+locust:
+  endpoints:
+    "POST /v1/triage [known]":   {p95_ms: 400, p99_ms: 700, max_error_rate: 0.01, min_requests: 200}
+    "POST /v1/triage [unknown]": {p95_ms: 400, p99_ms: 700, max_error_rate: 0.01, min_requests: 50}
+    "POST /v1/triage [404 expected]": {p95_ms: 100, max_error_rate: 0.0}
+    "TOTAL":                     {p95_ms: 400, p99_ms: 700, max_error_rate: 0.01, min_rps: 10}
+
+k6:
+  endpoints:
+    "TOTAL": {p95_ms: 800, p99_ms: 1500, max_error_rate: 0.01, min_rps: 15}
+
+regression:
+  max_p95_increase_pct: 50     # vs baselines/locust_main.json
+
+server:
+  histogram: triage_latency_seconds
+  max_client_server_gap_ms: 150   # client p95 minus server p95; larger means queueing outside the handler
