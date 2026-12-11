@@ -28,14 +28,15 @@ served over HTTP with Prometheus metrics.
   The server number is computed from histogram buckets the same way PromQL `histogram_quantile` does,
   using only the requests made during the test window
 
-Local run on a 2 vCPU box, 20 users, `MODEL_LATENCY_MS=20` per agent step:
+Results from the GitHub Actions run (ubuntu-latest, `MODEL_LATENCY_MS=20` per agent step).
+This run is also the committed baseline in `baselines/locust_main.json`:
 
-| Endpoint | Requests | Errors | RPS | p50 | p95 | p99 |
+| Run | Requests | Errors | RPS | p50 | p95 | p99 |
 |---|---|---|---|---|---|---|
-| POST /v1/triage [known] | 791 | 0% | 19.8 | 100 ms | 170 ms | 200 ms |
-| POST /v1/triage [unknown] | 271 | 0% | 6.8 | 100 ms | 160 ms | 190 ms |
-| POST /v1/triage [404 expected] | 44 | 0% | 1.1 | 3 ms | 4 ms | 46 ms |
-| Server-side p95 (Prometheus) | | | | | 161 ms | |
+| Locust steady, 20 users, 60 s | 1,704 | 0% | 28.5 | 98 ms | 150 ms | 180 ms |
+| Locust spike profile, up to 60 users | 3,041 | 0% | 38.0 | 97 ms | 150 ms | 180 ms |
+| k6 arrival rate, 20/s then burst to 60/s | 1,776 | 0% | 32.3 | 102 ms | 157 ms | 183 ms |
+| Server-side p95 from Prometheus (steady run) | | | | | 159 ms | |
 
 The first version of this check exposed two real issues: histogram buckets too coarse to
 estimate p95 (server p95 read 234 ms against 160 ms on the client), and multiple uvicorn
