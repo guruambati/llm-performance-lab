@@ -1,0 +1,101 @@
+# HELP python_gc_objects_collected_total Objects collected during gc
+# TYPE python_gc_objects_collected_total counter
+python_gc_objects_collected_total{generation="0"} 5766.0
+python_gc_objects_collected_total{generation="1"} 35.0
+python_gc_objects_collected_total{generation="2"} 0.0
+# HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC
+# TYPE python_gc_objects_uncollectable_total counter
+python_gc_objects_uncollectable_total{generation="0"} 0.0
+python_gc_objects_uncollectable_total{generation="1"} 0.0
+python_gc_objects_uncollectable_total{generation="2"} 0.0
+# HELP python_gc_collections_total Number of times this generation was collected
+# TYPE python_gc_collections_total counter
+python_gc_collections_total{generation="0"} 55.0
+python_gc_collections_total{generation="1"} 4.0
+python_gc_collections_total{generation="2"} 0.0
+# HELP python_info Python platform information
+# TYPE python_info gauge
+python_info{implementation="CPython",major="3",minor="13",patchlevel="18",version="3.13.18"} 1.0
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 9.081856e+08
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 5.40672e+07
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.79696595649e+09
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 3.27
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds 9.0
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds 20000.0
+# HELP triage_requests_total Triage requests
+# TYPE triage_requests_total counter
+triage_requests_total{status="not_found"} 58.0
+triage_requests_total{status="ok"} 1045.0
+# HELP triage_requests_created Triage requests
+# TYPE triage_requests_created gauge
+triage_requests_created{status="not_found"} 1.7969659602167108e+09
+triage_requests_created{status="ok"} 1.7969659602868946e+09
+# HELP triage_verdicts_total Verdicts returned
+# TYPE triage_verdicts_total counter
+triage_verdicts_total{verdict="malicious"} 519.0
+triage_verdicts_total{verdict="benign"} 478.0
+triage_verdicts_total{verdict="suspicious"} 48.0
+# HELP triage_verdicts_created Verdicts returned
+# TYPE triage_verdicts_created gauge
+triage_verdicts_created{verdict="malicious"} 1.7969659602869086e+09
+triage_verdicts_created{verdict="benign"} 1.796965960308861e+09
+triage_verdicts_created{verdict="suspicious"} 1.7969659632975428e+09
+# HELP triage_latency_seconds End-to-end triage latency
+# TYPE triage_latency_seconds histogram
+triage_latency_seconds_bucket{le="0.01"} 0.0
+triage_latency_seconds_bucket{le="0.025"} 1.0
+triage_latency_seconds_bucket{le="0.05"} 24.0
+triage_latency_seconds_bucket{le="0.075"} 203.0
+triage_latency_seconds_bucket{le="0.1"} 525.0
+triage_latency_seconds_bucket{le="0.125"} 839.0
+triage_latency_seconds_bucket{le="0.15"} 979.0
+triage_latency_seconds_bucket{le="0.2"} 1041.0
+triage_latency_seconds_bucket{le="0.25"} 1044.0
+triage_latency_seconds_bucket{le="0.3"} 1045.0
+triage_latency_seconds_bucket{le="0.4"} 1045.0
+triage_latency_seconds_bucket{le="0.5"} 1045.0
+triage_latency_seconds_bucket{le="0.75"} 1045.0
+triage_latency_seconds_bucket{le="1.0"} 1045.0
+triage_latency_seconds_bucket{le="2.0"} 1045.0
+triage_latency_seconds_bucket{le="5.0"} 1045.0
+triage_latency_seconds_bucket{le="+Inf"} 1045.0
+triage_latency_seconds_count 1045.0
+triage_latency_seconds_sum 105.99047461799933
+# HELP triage_latency_seconds_created End-to-end triage latency
+# TYPE triage_latency_seconds_created gauge
+triage_latency_seconds_created 1.7969659569094172e+09
+# HELP triage_tool_steps Tool calls per triage
+# TYPE triage_tool_steps histogram
+triage_tool_steps_bucket{le="1.0"} 0.0
+triage_tool_steps_bucket{le="2.0"} 169.0
+triage_tool_steps_bucket{le="3.0"} 457.0
+triage_tool_steps_bucket{le="4.0"} 1045.0
+triage_tool_steps_bucket{le="5.0"} 1045.0
+triage_tool_steps_bucket{le="6.0"} 1045.0
+triage_tool_steps_bucket{le="8.0"} 1045.0
+triage_tool_steps_bucket{le="+Inf"} 1045.0
+triage_tool_steps_count 1045.0
+triage_tool_steps_sum 3554.0
+# HELP triage_tool_steps_created Tool calls per triage
+# TYPE triage_tool_steps_created gauge
+triage_tool_steps_created 1.796965956909459e+09
+# HELP triage_tokens_total Estimated tokens
+# TYPE triage_tokens_total counter
+triage_tokens_total{direction="input"} 1.458329e+06
+triage_tokens_total{direction="output"} 101778.0
+# HELP triage_tokens_created Estimated tokens
+# TYPE triage_tokens_created gauge
+triage_tokens_created{direction="input"} 1.796965960286922e+09
+triage_tokens_created{direction="output"} 1.7969659602869277e+09
